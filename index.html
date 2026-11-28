@@ -972,6 +972,7 @@ async function getAPITimeDiff() {
     const time_local = performance.timeOrigin + start;
     const diff = time_local + delay - time;
     time_diff = diff; // PITFALL: uses past value instead of average
+    sync.state = 'synced';
     log('Synced with API! Diff: ' + diff + '; Ping: ' + (end - start) + ';');
   } catch (err) {
     log('Error: ' + err);
