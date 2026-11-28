@@ -278,7 +278,8 @@ const SYNC_GAIN = 0.2;          // quiet: the two phones are touching
 const SYNC_CHIRPS = 5;          // sync chirps a synced phone plays after a shake
 const SHAKE_ACCELERATION = 15;  // m/s² (without gravity) that counts as a shake
 const MAX_MISSES = 3;           // missed instructor chirps in a row before we give up
-const INSTRUCTOR_COMMAND_BUFFER = 4800; // frames, the amount of frames that would buffer between instructor commands and normal chirping. Default 100ms, msToFrames(100)
+
+const IANA_TIME = encodeURIComponent('America/Montreal'); // IANA time zone
 
 const SETTING_NAMES = ['periodMs', 'chirpMs', 'instructorChirpMs', 'gain', 'radiusM', 'threshold', 'maxRoomM'];
 let settings = null;
@@ -952,6 +953,55 @@ const sync = {
   coastTicks: 0        // > 0: ignore the instructor for this many chirps (while shaking)
 };
 
+let time_diff = 0; // difference between device clock time and API time.
+let running_tick_perf = performance.timeOrigin;
+
+async function getAPITimeDiff() {
+  // World Time API by Time.Now 
+  // https://time.now
+  try {
+    const start = performance.now();
+    const res = await fetch('https://time.now/developer/api/time?timezone=' + IANA_TIME);
+    const end = performance.now();
+    if (!res.ok) {
+      throw new Error('Error: Response is not ok.')
+    }
+    const data = await res.json();
+    const delay = (end - start) / 2;
+    const time = new Date(data.datetime).getTime();
+    const time_local = performance.timeOrigin + start;
+    const diff = time_local + delay - time;
+    time_diff = diff;
+    log('Synced with API! Diff: ' + diff);
+  } catch (err) {
+    log('Error: ' + err);
+  }
+}
+
+function pastTickFromAPI() {
+  const day_start = Math.floor(new Date().setHours(0, 0, 0, 0) - time_diff);
+  const now = Math.floor(performance.timeOrigin + performance.now() - time_diff);
+  const frame_now = nowFrame();
+  const time_from_last_tick = (now - day_start) % settings.periodMs;
+  const frames_from_last_tick = msToFrames(time_from_last_tick)
+  if (frame_now > frames_from_last_tick) {
+    return { frame: frame_now - frames_from_last_tick, time: now - time_from_last_tick, reliable: true };
+  } else {
+    return { frame: frame_now, time: now, reliable: true };
+  }
+}
+
+function nextTickFromAPI() {
+  return { frame: pastTickFromAPI().frame + frames.period, time: pastTickFromAPI.time + settings.periodMs, reliable: pastTickFromAPI.reliable };
+}
+
+function runningTickLoop() {
+  const now_perf = performance.now();
+  if (now_perf < running_tick_perf) return; // not yet
+  running_tick_perf += settings.periodMs;
+  runTick(nextTickFromAPI());
+}
+
 function updateSync(arrival, heard) {
   if (!heard) {
     return; // a guessed arrival tells us nothing new
@@ -1550,6 +1600,8 @@ async function startStudent() {
     computeFrames();
     makeTemplates();
     setInterval(updateScreen, 250);
+    await getAPITimeDiff();
+    setInterval(getAPITimeDiff, 15000);
     log('Measuring the delay from our speaker to our microphone…');
     const ok = await measureLoopback();
     if (!ok) {
@@ -1566,11 +1618,13 @@ async function startStudent() {
     loadCell(settings.cell, setupCell);
     document.getElementById('syncCard').hidden = false;
     document.getElementById('cellCard').hidden = false;
-    if (settings.expert) {
-      setupExpertMode();   // EXPERT MODE: part 13. Starts on the own clock.
-    } else {
-      listenForInstructor();
-    }
+    runningTickLoop();
+    setInterval(runningTickLoop, 100);
+    // if (settings.expert) {
+    //   setupExpertMode();   // EXPERT MODE: part 13. Starts on the own clock.
+    // } else {
+    //   listenForInstructor();
+    // }
   } catch (error) {
     log('ERROR: ' + error);
     makeRetryButtonsAsStudent();
