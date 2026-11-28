@@ -1000,7 +1000,9 @@ function runningTickLoop() {
   const now_perf = performance.now();
   if (now_perf < running_tick_perf) return; // not yet
   const next_tick = nextTickFromAPI();
-  log('Running next tick! Next tick in: ' + (next_tick.time - Math.floor(performance.timeOrigin + now_perf - time_diff)) + 'ms.');
+  const time_to_next_tick = next_tick.time - Math.floor(performance.timeOrigin + now_perf - time_diff);
+  if (time_to_next_tick < 0.4 * settings.periodMs) return; // not yet
+  log('Running next tick! Next tick in: ' + time_to_next_tick + 'ms.');
   running_tick_perf += settings.periodMs;
   runTick(next_tick);
 }
@@ -1370,7 +1372,7 @@ function runTick(tick) {
     return; // the loudness test uses the ticks instead of the simulation
   }
   // make sure that the phone does not sync with itself
-  if (sync.state === 'synced') playAt(tick.frame + frames.half - loopbackFrames, 'instructorSigned', settings.gain);
+  // if (sync.state === 'synced') playAt(tick.frame + frames.half - loopbackFrames, 'instructorSigned', settings.gain);
   if (sim.cell === null) return;
   // instructor command audio processing
   let command_start = tick.frame + frames.quarter + frames.half - frames.before - frames.noise;
