@@ -999,7 +999,7 @@ function runningTickLoop() {
   const now_perf = performance.now();
   if (now_perf < running_tick_perf) return; // not yet
   const next_tick = nextTickFromAPI();
-  log('Running next tick! Next tick in: ' + (next_tick - (performance.timeOrigin + performance.now() - time_diff)) + 'ms.');
+  log('Running next tick! Next tick in: ' + (next_tick.time - (performance.timeOrigin + performance.now() - time_diff)) + 'ms.');
   running_tick_perf += settings.periodMs;
   runTick(next_tick);
 }
