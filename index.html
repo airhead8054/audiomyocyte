@@ -954,6 +954,7 @@ const sync = {
 };
 
 let time_diff = 0; // difference between device clock time and API time.
+let time_diffs = [];
 let running_tick_perf = 0;
 
 async function getAPITimeDiff() {
@@ -971,9 +972,24 @@ async function getAPITimeDiff() {
     const time = new Date(data.datetime).getTime();
     const time_local = performance.timeOrigin + start;
     const diff = time_local + delay - time;
-    time_diff = diff; // PITFALL: uses past value instead of average
+    // find average of time_diffs
+    let total_diffs = 0;
+    if (time_diffs.length < 5) {
+      time_diffs[time_diffs.length] = diff;
+      for (let i = 0; i < time_diffs.length; i ++) {
+        total_diffs += time_diffs[i];
+      }
+      time_diff = total_diffs / time_diffs.length;
+    } else {
+      time_diffs[5] = diff;
+      for (let i = 0; i < 5; i ++) {
+        time_diffs[i] = time_diffs[i] + 1;
+        total_diffs += time_diffs[i];
+      }
+      time_diff = total_diffs / 5;
+    }
     sync.state = 'synced';
-    log('Synced with API! Diff: ' + diff + '; Ping: ' + (end - start) + ';');
+    log('Synced with API! Diff: ' + diff + '; Avg Diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
   } catch (err) {
     log('Error: ' + err);
   }
