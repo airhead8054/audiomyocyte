@@ -998,9 +998,10 @@ function nextTickFromAPI() {
 function runningTickLoop() {
   const now_perf = performance.now();
   if (now_perf < running_tick_perf) return; // not yet
-  log('Running next tick! Next tick in: ' + (performance.timeOrigin + performance.now() - time_diff - nextTickFromAPI()) + 'ms.');
+  const next_tick = nextTickFromAPI();
+  log('Running next tick! Next tick in: ' + (next_tick - (performance.timeOrigin + performance.now() - time_diff)) + 'ms.');
   running_tick_perf += settings.periodMs;
-  runTick(nextTickFromAPI());
+  runTick(next_tick);
 }
 
 function updateSync(arrival, heard) {
