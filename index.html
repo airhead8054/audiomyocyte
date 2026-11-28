@@ -954,7 +954,7 @@ const sync = {
 };
 
 let time_diff = 0; // difference between device clock time and API time.
-let running_tick_perf = performance.timeOrigin;
+let running_tick_perf = 0;
 
 async function getAPITimeDiff() {
   // World Time API by Time.Now 
