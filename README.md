@@ -174,7 +174,7 @@ code, and loading the cell files from a real web server.
    - wider-band or longer chirps
    - several chirp shapes shared out between phones
    - total chirp loudness instead of a count
-2. **Only the latest instructor chirp is used.** A misheard chirp (an echo, a loud
+2. **Only the earliest instructor chirp is used.** A misheard chirp (an echo, a loud
    neighbour) shifts the next tick. Next step: a running fit through recent chirps that
    ignores odd ones.
 3. **Echoes.** The strongest match is used, which in a reverberant room may not be the
@@ -196,3 +196,10 @@ code, and loading the cell files from a real web server.
    mic while chirping (`track.enabled = false`) is a fallback worth testing.
 10. **Background tabs.** Browsers slow down timers in background tabs. The instructor page
     books chirps 3 s ahead, but it should stay in front, and the laptop must not sleep.
+11. **Wave disruption** At a distance of >3m, the score of the correlate() instructor matches
+    falls below the threshold value of 0.4. At a distance of >4m, the score is no longer
+    distinguishable from the background noise.
+12. **Monitoring of students** In a real classroom setting, it would be hard to keep track
+    of the screens of all participating devices. A canvas was created and some code has been
+    added for a centralized monitoring system on the instructor end, but it is currently not
+    functional, both due to its own bugs, and **11. Wave disruption** above.
