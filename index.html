@@ -163,7 +163,7 @@
 <!-- ==== MONITOR ==== -->
 <div class="card" id="monitorCard" hidden>
   <canvas id="monitorCanvas"></canvas>
-  <button id="monitorStartBtn">Start Monitor</button>
+  <button id="monitorStartBtn">Start Monitor<br>WORK IN PROGRESS<br>WILL CRASH PROGRAM</button>
 </div>
 
 <h3>Log</h3>
@@ -425,25 +425,12 @@ function makeUpDown(lowHz, highHz, durationMs, sampleRate) {
 }
 
 const signature = Math.random();
-const templates = { student: null, studentCos: null, instructor: null, instructorSigned: null, sync: null, run: null, pause: null, reset: null };
+const templates = { student: null, studentCos: null, instructor: null, sync: null, run: null, pause: null, reset: null };
 
 function makeTemplates() {
   templates.student = makeSweep(2500, 5500, settings.chirpMs, audio.sampleRate);
   templates.studentCos = makeSweep(2500, 5500, settings.chirpMs, audio.sampleRate, true);
   templates.instructor = makeSweep(5500, 2500, settings.instructorChirpMs, audio.sampleRate);
-
-  // make a signed version of chirp
-  // the signature is a flat number for now
-  let instructorSigned = [];
-  for (let i = 0; i < templates.instructor.length; i ++) {
-    instructorSigned[instructorSigned.length] = templates.instructor[i];
-  }
-  let frames_sign = msToFrames(Math.floor(settings.instructorChirpMs / 2));
-  for (let i = 0; i < frames_sign; i ++) {
-    instructorSigned[instructorSigned.length] = signature;
-  }
-  templates.instructorSigned = instructorSigned;
-
   templates.sync = makeUpDown(2500, 5500, 20, audio.sampleRate);
 
   // instructor commands
@@ -456,7 +443,6 @@ function makeTemplates() {
 
   sendWaveform('student', templates.student);
   sendWaveform('instructor', templates.instructor);
-  sendWaveform('instructorSigned', templates.instructorSigned);
   sendWaveform('sync', templates.sync);
   sendWaveform('run', templates.run);
   sendWaveform('pause', templates.pause);
@@ -863,12 +849,12 @@ function listenForInstructor() {
   if (instructor.lastArrival !== null && instructor.misses < MAX_MISSES) {
     // We know roughly where it will be: listen around there.
     start = instructor.lastArrival + frames.period - frames.instructorMargin;
-    length = 2 * frames.instructorMargin + templates.instructorSigned.length;
+    length = 2 * frames.instructorMargin + templates.instructor.length;
   }
   if (start === null || start < earliest) {
     // We don't know where it is (or we fell behind): listen to a whole period.
     start = earliest;
-    length = frames.period + templates.instructorSigned.length;
+    length = frames.period + templates.instructor.length;
   }
   recordAt(start, length, onInstructorWindow);
 }
@@ -882,30 +868,12 @@ function onInstructorWindow(samples, startFrame) {
   let arrival = null;
   let heard = false;
   if (samples !== null) {
-    const peak_signed = strongestPeakEarliest(correlate(samples, templates.instructorSigned));
     // remove extra samples length
     let extra_frames = msToFrames(settings.instructorChirpMs / 2)
-    let shorter_samples = samples.slice(0, -extra_frames);
-    let peak = strongestPeakEarliest(correlate(shorter_samples, templates.instructor));
-    if (settings.expert) log("Listening for threshold: " + settings.threshold + "; Signed Peak: " + peak_signed.value + ".");
-    if (settings.expert) log("Listening for threshold: " + settings.threshold + "; Peak: " + peak.value + ".");
+    let peak = strongestPeakEarliest(correlate(samples, templates.instructor));
     if (peak.value >= settings.threshold) {
-      if (peak.value - 0.15 > peak_signed.value) {
-        arrival = startFrame + peak.index;
-        heard = true;
-      }// else {
-      //   let frames_shift = msToFrames(1);
-      //   if (frames_shift < extra_frames) {
-      //     shorter_samples = samples.slice(frames_shift, -extra_frames + frames_shift);
-      //     let peak_new = strongestPeakEarliest(correlate(shorter_samples, templates.instructor));
-      //     if (peak_new.value > peak.value) {
-      //       arrival = startFrame + peak_new.index;
-      //     } else {
-      //       arrival = startFrame + peak.index;
-      //     }
-      //     heard = true;
-      //   } 
-      // }
+      arrival = startFrame + peak.index;
+      heard = true;
     }
   }
 
@@ -1316,8 +1284,6 @@ function runTick(tick) {
   if (loud.role !== '') {
     return; // the loudness test uses the ticks instead of the simulation
   }
-  // make sure that the phone does not sync with itself
-  if (sync.state === 'synced') playAt(tick.frame + frames.half - loopbackFrames, 'instructorSigned', settings.gain);
   if (sim.cell === null) return;
   // instructor command audio processing
   let command_start = tick.frame + frames.quarter + frames.half - frames.before - frames.noise;
@@ -1968,7 +1934,7 @@ function showDetection(count) {
 }
 
 // =====================================================================
-// 14. MONITOR OF STUDENT CHIRPS (only activation for now)
+// 14. MONITOR OF STUDENT CHIRPS (INCOMPLETE)
 // =====================================================================
 
 // clocks for audio listening
