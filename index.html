@@ -424,7 +424,6 @@ function makeUpDown(lowHz, highHz, durationMs, sampleRate) {
   return wave;
 }
 
-const signature = Math.random();
 const templates = { student: null, studentCos: null, instructor: null, sync: null, run: null, pause: null, reset: null };
 
 function makeTemplates() {
@@ -495,7 +494,7 @@ function strongestPeak(corr) {
   return best;
 }
 
-// function to address the pitfall of strongestPeak()
+// function to address the pitfall of strongestPeak() (one of them at least)
 function strongestPeakEarliest(corr) {
   let best = { index: -1, value: 0 };
   for (let i = corr.length - 1; i >= 0; i--) {
