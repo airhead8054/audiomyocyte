@@ -279,6 +279,7 @@ const SYNC_CHIRPS = 5;          // sync chirps a synced phone plays after a shak
 const SHAKE_ACCELERATION = 15;  // m/s² (without gravity) that counts as a shake
 const MAX_MISSES = 3;           // missed instructor chirps in a row before we give up
 
+const API_IP = 'http://137.220.52.82';
 const IANA_TIME = encodeURIComponent('America/Montreal'); // IANA time zone
 
 const SETTING_NAMES = ['periodMs', 'chirpMs', 'instructorChirpMs', 'gain', 'radiusM', 'threshold', 'maxRoomM'];
@@ -962,7 +963,7 @@ async function getAPITimeDiff() {
   // https://time.now
   try {
     const start = performance.now();
-    const res = await fetch('https://time.now/developer/api/time?timezone=' + IANA_TIME);
+    const res = await fetch(API_IP);
     const end = performance.now();
     if (!res.ok) {
       throw new Error('Error: Response is not ok.')
@@ -1623,7 +1624,7 @@ async function startStudent() {
     makeTemplates();
     setInterval(updateScreen, 250);
     await getAPITimeDiff();
-    setInterval(getAPITimeDiff, 15000);
+    setInterval(getAPITimeDiff, 1000);
     log('Measuring the delay from our speaker to our microphone…');
     const ok = await measureLoopback();
     if (!ok) {
