@@ -986,7 +986,7 @@ async function getAPITimeDiff() {
     }
     const data = await res.json();
     const delay = (end - start) / 2;
-    if (delay < lowest_delay) lowest_delay = delay;
+    // if (delay < lowest_delay) lowest_delay = delay;
     const time = new Date(data.datetime).getTime();
     const time_local = performance.timeOrigin + start;
     const diff = time_local + lowest_delay - time;
