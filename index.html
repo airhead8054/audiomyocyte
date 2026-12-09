@@ -1072,13 +1072,10 @@ function runningTickLoop() {
   if (now_perf < running_tick_perf) return; // not yet
   const next_tick = nextTickFromAPI();
   const time_to_next_tick = next_tick.time - Math.floor(performance.timeOrigin + now_perf - time_diff);
-  if (time_to_next_tick > 0.4 * settings.periodMs) {
-    return; // not yet
-  } else if (time_to_next_tick < 0.2 * settings.periodMs) {
-    return // too late. skip a tick.
-  }
+  if (time_to_next_tick > 0.4 * settings.periodMs) return; // not yet
+  if (time_to_next_tick < 0.2 * settings.periodMs) return; // too late. skip a tick.
   log('Running next tick! Next tick in: ' + time_to_next_tick + 'ms.');
-  running_tick_perf += settings.periodMs;
+  running_tick_perf = next_tick.frame;
   runTick(next_tick);
 }
 
@@ -1682,7 +1679,7 @@ async function startStudent() {
     makeTemplates();
     setInterval(updateScreen, 250);
     await getAPITimeDiff();
-    setInterval(getAPITimeDiff, 1000);
+    setInterval(getAPITimeDiff, 500);
     log('Measuring the delay from our speaker to our microphone…');
     const ok = await measureLoopback();
     if (!ok) {
