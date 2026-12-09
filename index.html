@@ -282,6 +282,8 @@ const MAX_MISSES = 3;           // missed instructor chirps in a row before we g
 const API_IP = 'https://billf.dev';
 const IANA_TIME = encodeURIComponent('America/Toronto'); // IANA time zone
 
+const NUM_SYNCS = 50;
+
 const SETTING_NAMES = ['periodMs', 'chirpMs', 'instructorChirpMs', 'gain', 'radiusM', 'threshold', 'maxRoomM'];
 let settings = null;
 const frames = {};   // settings converted to frames, filled in by computeFrames()
@@ -973,24 +975,32 @@ async function getAPITimeDiff() {
     const diff = time_local + delay - time;
     // find average of time_diffs
     let total_diffs = 0;
-    if (time_diffs.length < 5) {
+    if (time_diffs.length < NUM_SYNCS) {
       time_diffs[time_diffs.length] = diff;
       for (let i = 0; i < time_diffs.length; i ++) {
         total_diffs += time_diffs[i];
       }
       time_diff = total_diffs / time_diffs.length;
     } else {
-      time_diffs[5] = diff;
-      for (let i = 0; i < 5; i ++) {
+      time_diffs[NUM_SYNCS] = diff;
+      for (let i = 0; i < NUM_SYNCS; i ++) {
         time_diffs[i] = time_diffs[i + 1];
         total_diffs += time_diffs[i];
       }
       time_diff = total_diffs / 5;
     }
-    sync.state = 'synced';
-    log('Synced with API! Diff: ' + diff + '; Avg Diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
+    log('Syncing with API Diff: ' + diff + '; Avg Diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
   } catch (err) {
     log('Error: ' + err);
+  }
+}
+
+function getDiffLoop() {
+  if (time_diffs.length < NUM_SYNCS + 1) {
+    getAPITimeDiff()
+  } else if (sync.state != 'synced') {
+    log('Synced with API! Avg Diff: ' + time_diff)
+    sync.state = 'synced';
   }
 }
 
@@ -1622,7 +1632,7 @@ async function startStudent() {
     makeTemplates();
     setInterval(updateScreen, 250);
     await getAPITimeDiff();
-    setInterval(getAPITimeDiff, 1000);
+    setInterval(getDiffLoop, 500);
     log('Measuring the delay from our speaker to our microphone…');
     const ok = await measureLoopback();
     if (!ok) {
