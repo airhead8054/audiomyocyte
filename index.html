@@ -996,6 +996,7 @@ async function getAPITimeDiff() {
     }
     time_diff = median(time_diffs);
     log('Syncing with API Diff: ' + diff + '; Median Diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
+    sync.state = 'synced';
   } catch (err) {
     log('Error: ' + err);
   }
@@ -1638,7 +1639,7 @@ async function startStudent() {
     makeTemplates();
     setInterval(updateScreen, 250);
     await getAPITimeDiff();
-    setInterval(getDiffLoop, 500);
+    setInterval(getAPITimeDiff, 1000);
     log('Measuring the delay from our speaker to our microphone…');
     const ok = await measureLoopback();
     if (!ok) {
