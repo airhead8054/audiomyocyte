@@ -987,7 +987,7 @@ async function getAPITimeDiff() {
     const diff = time_local + delay - time;
     // find median of time_diffs
     time_diffs[time_diffs_index] = diff;
-    if (time_diffs_index < NUM_SYNCS) {
+    if (time_diffs_index < NUM_SYNCS - 1) {
       time_diffs_index ++;
     } else {
       time_diffs_index = 0;
@@ -1636,7 +1636,7 @@ async function startStudent() {
     makeTemplates();
     setInterval(updateScreen, 250);
     await getAPITimeDiff();
-    setInterval(getAPITimeDiff, 500);
+    setInterval(getDiffLoop, 500);
     log('Measuring the delay from our speaker to our microphone…');
     const ok = await measureLoopback();
     if (!ok) {
