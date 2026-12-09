@@ -1632,7 +1632,7 @@ async function startStudent() {
     makeTemplates();
     setInterval(updateScreen, 250);
     await getAPITimeDiff();
-    setInterval(getDiffLoop, 500);
+    setInterval(getAPITimeDiff, 1000);
     log('Measuring the delay from our speaker to our microphone…');
     const ok = await measureLoopback();
     if (!ok) {
