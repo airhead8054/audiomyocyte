@@ -279,7 +279,7 @@ const SYNC_CHIRPS = 5;          // sync chirps a synced phone plays after a shak
 const SHAKE_ACCELERATION = 15;  // m/s² (without gravity) that counts as a shake
 const MAX_MISSES = 3;           // missed instructor chirps in a row before we give up
 
-const API_IP = 'http://137.220.52.82';
+const API_IP = 'https://bfeng.dev';
 const IANA_TIME = encodeURIComponent('America/Montreal'); // IANA time zone
 
 const SETTING_NAMES = ['periodMs', 'chirpMs', 'instructorChirpMs', 'gain', 'radiusM', 'threshold', 'maxRoomM'];
@@ -959,8 +959,6 @@ let time_diffs = [];
 let running_tick_perf = 0;
 
 async function getAPITimeDiff() {
-  // World Time API by Time.Now 
-  // https://time.now
   try {
     const start = performance.now();
     const res = await fetch(API_IP);
