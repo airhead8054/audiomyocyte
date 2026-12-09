@@ -280,7 +280,7 @@ const SHAKE_ACCELERATION = 15;  // m/s² (without gravity) that counts as a shak
 const MAX_MISSES = 3;           // missed instructor chirps in a row before we give up
 
 const API_IP = 'https://billf.dev';
-const IANA_TIME = encodeURIComponent('America/Montreal'); // IANA time zone
+const IANA_TIME = encodeURIComponent('America/Toronto'); // IANA time zone
 
 const SETTING_NAMES = ['periodMs', 'chirpMs', 'instructorChirpMs', 'gain', 'radiusM', 'threshold', 'maxRoomM'];
 let settings = null;
@@ -982,7 +982,7 @@ async function getAPITimeDiff() {
     } else {
       time_diffs[5] = diff;
       for (let i = 0; i < 5; i ++) {
-        time_diffs[i] = time_diffs[i] + 1;
+        time_diffs[i] = time_diffs[i + 1];
         total_diffs += time_diffs[i];
       }
       time_diff = total_diffs / 5;
