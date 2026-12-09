@@ -993,7 +993,7 @@ async function getAPITimeDiff() {
       time_diffs_index = 0;
     }
     time_diff = median(time_diffs);
-    log('Syncing with API Diff: ' + diff + '; Avg Diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
+    log('Syncing with API Diff: ' + diff + '; Mean Diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
   } catch (err) {
     log('Error: ' + err);
   }
