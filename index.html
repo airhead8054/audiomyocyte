@@ -987,7 +987,7 @@ async function getAPITimeDiff() {
         time_diffs[i] = time_diffs[i + 1];
         total_diffs += time_diffs[i];
       }
-      time_diff = total_diffs / 5;
+      time_diff = total_diffs / NUM_SYNCS;
     }
     log('Syncing with API Diff: ' + diff + '; Avg Diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
   } catch (err) {
