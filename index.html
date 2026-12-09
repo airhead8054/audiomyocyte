@@ -282,7 +282,7 @@ const MAX_MISSES = 3;           // missed instructor chirps in a row before we g
 const API_IP = 'https://billf.dev';
 const IANA_TIME = encodeURIComponent('America/Toronto'); // IANA time zone
 
-const NUM_SYNCS = 50;
+const NUM_SYNCS = 10;
 
 const SETTING_NAMES = ['periodMs', 'chirpMs', 'instructorChirpMs', 'gain', 'radiusM', 'threshold', 'maxRoomM'];
 let settings = null;
@@ -354,6 +354,17 @@ function log(text) {
   const box = document.getElementById('log');
   const time = new Date().toTimeString().substring(0, 8);
   box.textContent = time + '  ' + text + '\n' + box.textContent; // newest on top
+}
+
+function median(values) {
+  if (values.length === 0) return NaN;
+  const sorted = values.sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 == 0) {
+    return (sorted[mid - 1] + sorted[mid]) / 2;
+  } else {
+    return sorted[mid];
+  }
 }
 
 function msToFrames(ms) {
@@ -958,6 +969,7 @@ const sync = {
 
 let time_diff = 0; // difference between device clock time and API time.
 let time_diffs = [];
+let time_diffs_index = 0;
 let running_tick_perf = 0;
 
 async function getAPITimeDiff() {
@@ -973,22 +985,14 @@ async function getAPITimeDiff() {
     const time = new Date(data.datetime).getTime();
     const time_local = performance.timeOrigin + start;
     const diff = time_local + delay - time;
-    // find average of time_diffs
-    let total_diffs = 0;
-    if (time_diffs.length < NUM_SYNCS) {
-      time_diffs[time_diffs.length] = diff;
-      for (let i = 0; i < time_diffs.length; i ++) {
-        total_diffs += time_diffs[i];
-      }
-      time_diff = total_diffs / time_diffs.length;
+    // find median of time_diffs
+    time_diffs[time_diffs_index] = diff;
+    if (time_diffs_index < NUM_SYNCS) {
+      time_diffs_index ++;
     } else {
-      time_diffs[NUM_SYNCS] = diff;
-      for (let i = 0; i < NUM_SYNCS; i ++) {
-        time_diffs[i] = time_diffs[i + 1];
-        total_diffs += time_diffs[i];
-      }
-      time_diff = total_diffs / NUM_SYNCS;
+      time_diffs_index = 0;
     }
+    time_diff = median(time_diffs);
     log('Syncing with API Diff: ' + diff + '; Avg Diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
     sync.state = 'synced';
   } catch (err) {
