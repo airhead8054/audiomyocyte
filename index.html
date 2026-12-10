@@ -1020,7 +1020,7 @@ async function getAPITimeDiff() {
         best_bad_delay = delay;
         best_bad_diff = diff;
       }
-      if (bad_ping >= 10) {
+      if (bad_ping >= 25) {
         bad_ping = 0;
         lowest_delay = best_bad_delay;
 
