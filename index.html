@@ -1547,7 +1547,10 @@ function runTick(tick) {
     if (samples !== null) {
       count = countChirps(samples, templates.student, templates.studentCos, frames.noise);
     }
-    if (count > 0) console.log(time_diff);
+    if (count > 0) {
+      console.log(time_diff);
+      console.log(time_diffs);
+    }
     stepCell(count);
     showDetection(count); // EXPERT MODE: big display of what was heard
   });
