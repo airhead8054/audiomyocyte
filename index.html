@@ -1054,7 +1054,8 @@ function runningTickLoop() {
   log('Running next tick! Next tick in: ' + time_to_next_tick + 'ms.');
   log('Next tick at: ' + next_tick.time);
   running_tick_perf = next_tick.time;
-  runTick(next_tick + time_diff);
+  next_tick.time += time_diff;
+  runTick(next_tick);
 }
 
 function updateSync(arrival, heard) {
