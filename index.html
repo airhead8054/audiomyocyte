@@ -980,7 +980,7 @@ async function getAPITimeDiff() {
   const max_fetch_time = 500; // ms, the time the program is allowed to use to try fetching the time before an error is raised.
 
   const timer = setTimeout(() => {
-    log('Error: could not reach \'' + API_IP + '\' within ' + max_time + 'ms.');
+    log('Error: could not reach \'' + API_IP + '\' within ' + max_fetch_time + 'ms.');
   }, max_fetch_time);
   try {
     const start = performance.now();
