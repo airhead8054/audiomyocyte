@@ -1008,7 +1008,7 @@ async function getAPITimeDiff() {
       time_diff = median(time_diffs);
 
       log('Syncing with API Diff: ' + diff + '; Med diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
-      log('Corrected time: ' + time_local - diff);
+      log('Corrected time: ' + (time_local - diff));
       sync.state = 'synced';
     }
     lowest_delay += 0.05;
