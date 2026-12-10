@@ -999,6 +999,7 @@ async function getAPITimeDiff() {
       lowest_delay = delay;
       time_diff = diff;
       log('Syncing with API Diff: ' + diff + '; Ping: ' + (end - start) + ';');
+      sync.state = 'synced';
     }
   } catch (err) {
     log('Error: ' + err);
