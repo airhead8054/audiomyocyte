@@ -1011,7 +1011,7 @@ async function getAPITimeDiff() {
       time_diff = median(time_diffs);
 
       log('Syncing with API Diff: ' + diff + '; Median Diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
-      log('Median calculated from ' + time_diffs.length + 'diffs.');
+      log('Median calculated from ' + time_diffs.length + ' diffs.');
       sync.state = 'synced';
     } else {
       bad_ping ++;
@@ -1038,7 +1038,7 @@ async function getAPITimeDiff() {
         best_bad_diff = best_bad_diff;
 
         log('Syncing with API Diff: ' + diff + '; Median Diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
-        log('Median calculated from ' + time_diffs.length + 'diffs.');
+        log('Median calculated from ' + time_diffs.length + ' diffs.');
         sync.state = 'synced';
       }
     }
