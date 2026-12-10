@@ -977,6 +977,11 @@ let time_diffs_index = 0;
 let running_tick_perf = 0;
 
 async function getAPITimeDiff() {
+  const max_fetch_time = 500; // ms, the time the program is allowed to use to try fetching the time before an error is raised.
+
+  const timer = setTimeout(() => {
+    log('Error: could not reach \'' + API_IP + '\' within ' + max_time + 'ms.');
+  }, max_fetch_time);
   try {
     const start = performance.now();
     const res = await fetch(API_IP);
@@ -1038,6 +1043,8 @@ async function getAPITimeDiff() {
     // log('Syncing with API Diff: ' + diff + '; Median Diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
   } catch (err) {
     log('Error: ' + err);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
