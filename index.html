@@ -387,6 +387,31 @@ function median(values) {
   return (copy[middle - 1] + copy[middle]) / 2;
 }
 
+function mode(nums, tolerance = 0.5) {
+  if (nums.length === 0) return undefined;
+
+  const sorted = [...nums].sort((a, b) => a - b);
+  let best = { start: 0, end: 0 };
+  let left = 0;
+
+  for (let right = 0; right < sorted.length; right++) {
+    // Shrink the window until every value in it is less than `tolerance` apart
+    while (sorted[right] - sorted[left] >= tolerance) left++;
+
+    if (right - left > best.end - best.start) {
+      best = { start: left, end: right };
+    }
+  }
+
+  const group = sorted.slice(best.start, best.end + 1);
+  const mean = group.reduce((sum, x) => sum + x, 0) / group.length;
+  return { mode: mean, count: group.length, values: group };
+}
+
+// Example
+console.log(approxMode([1.0, 1.2, 1.4, 3.0, 3.1, 5.0]));
+// { mode: 1.2, count: 3, values: [1.0, 1.2, 1.4] }
+
 // Shift a frame difference by whole periods so it lies between -period/2 and
 // +period/2. Example with a 1000 ms period: 1020 ms -> 20 ms, 990 ms -> -10 ms.
 function wrapToPeriod(n) {
@@ -1005,9 +1030,9 @@ async function getAPITimeDiff() {
       } else {
         time_diffs_index = 0;
       }
-      time_diff = median(time_diffs);
+      time_diff = mode(time_diffs);
 
-      log('Syncing with API Diff: ' + diff + '; Med diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
+      log('Syncing with API Diff: ' + diff + '; Mode diff: ' + time_diff + '; Median Diff: ' + median(time_diffs) + '; Ping: ' + (end - start) + ';');
       sync.state = 'synced';
     }
     lowest_delay += 0.05;
