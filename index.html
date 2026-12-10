@@ -970,6 +970,12 @@ const sync = {
 
 let time_diff = 0; // difference between device clock time and API time.
 let lowest_delay = 200;
+
+const diff_data = {
+  index: 0,
+  data : []
+}
+
 let bad_ping = 0;
 let best_bad_delay = 200;
 let best_bad_diff = 0;
@@ -997,17 +1003,19 @@ async function getAPITimeDiff() {
     const time_local = performance.timeOrigin + start;
     const diff = time_local + delay - time;
 
-    time_diffs[time_diffs_index] = diff;
-    if (time_diffs_index < 100 - 1) {
-      time_diffs_index ++;
+    diff_data.data[diff_data.index] = {};
+    diff_data.data[diff_data.index].delay = delay;
+    diff_data.data[diff_data.index].diff = diff;
+    if (diff_data.index < 100 - 1) {
+      diff_data.index ++;
     } else {
-      time_diffs_index = 0;
+      diff_data.index = 0;
     }
-    
-    const time_diffs_sorted = time_diffs.sort((a, b) => a - b);
-    time_diff = (time_diffs_sorted[4] + time_diffs_sorted[5]) / 2;
 
-    log('Syncing with API Diff: ' + diff + '; Mode diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
+    const diff_data_sorted = diff_data.data.sort((a, b) => a.delay - b.delay);
+    time_diff = (diff_data_sorted[4].diff + diff_data_sorted[5].diff) / 2;
+
+    log('Syncing with API Diff: ' + diff + '; Calculated diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
     sync.state = 'synced';
   } catch (err) {
     log('Error: ' + err);
