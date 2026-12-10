@@ -1098,9 +1098,8 @@ function runningTickLoop() {
   if (time_to_next_tick > 0.4 * settings.periodMs) return; // not yet
   if (time_to_next_tick < 0.2 * settings.periodMs) return; // too late. skip a tick.
   log('Running next tick! Next tick in: ' + time_to_next_tick + 'ms.');
-  log('Next tick at: ' + next_tick.time);
+  log('Next tick at: ' + (next_tick.time + time_diff));
   running_tick_perf = next_tick.time;
-  next_tick.time += time_diff;
   runTick(next_tick);
 }
 
