@@ -969,6 +969,12 @@ const sync = {
 };
 
 let time_diff = 0; // difference between device clock time and API time.
+const time_diff_override = {
+  status: false,
+  value: 0
+}
+
+
 let lowest_delay = 200;
 
 const diff_data = {
@@ -1014,6 +1020,8 @@ async function getAPITimeDiff() {
 
     const diff_data_sorted = diff_data.data.sort((a, b) => a.delay - b.delay);
     time_diff = (diff_data_sorted[4].diff + diff_data_sorted[5].diff) / 2;
+
+    if (time_diff_override.status) time_diff = time_diff_override.value;
 
     log('Syncing with API Diff: ' + diff + '; Calculated diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
     sync.state = 'synced';
