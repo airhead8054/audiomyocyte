@@ -1005,7 +1005,7 @@ async function getAPITimeDiff() {
       } else {
         time_diffs_index = 0;
       }
-      time_diff = median(time_diffs_index);
+      time_diff = median(time_diffs);
 
       log('Syncing with API Diff: ' + diff + '; Ping: ' + (end - start) + ';');
       sync.state = 'synced';
