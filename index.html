@@ -967,11 +967,14 @@ const sync = {
   coastTicks: 0        // > 0: ignore the instructor for this many chirps (while shaking)
 };
 
+let med_delay = 100; // median delay
 let time_diff = 0; // difference between device clock time and API time.
 let lowest_delay = 200;
 let bad_ping = 0;
 let best_bad_delay = 200;
 let best_bad_diff = 0;
+let delays = [];
+let delays_index = 0;
 let time_diffs = [];
 let time_diffs_index = 0;
 let running_tick_perf = 0;
@@ -995,8 +998,9 @@ async function getAPITimeDiff() {
     // if (delay < lowest_delay) lowest_delay = delay;
     const time = new Date(data.datetime).getTime();
     const time_local = performance.timeOrigin + start;
-    const diff = time_local + delay - time;
-    if ((lowest_delay - delay) ** 2 <= 2) {
+    const diff = time_local + med_delay - time;
+    if ((lowest_delay - delay) ** 2 <= -1) {
+      // always false
       bad_ping = 0;
       best_bad_delay = delay + 100;
       best_bad_diff = diff;
@@ -1016,7 +1020,7 @@ async function getAPITimeDiff() {
     } else {
       bad_ping ++;
 
-      // if more than 10 consecutive bad pings, then sync clock to best ping in the 10 bad pings
+      // if more than 25 consecutive bad pings, then sync clock to best ping in the 10 bad pings
       if (delay < best_bad_delay) {
         best_bad_delay = delay;
         best_bad_diff = diff;
@@ -1024,6 +1028,15 @@ async function getAPITimeDiff() {
       if (bad_ping >= 25) {
         bad_ping = 0;
         lowest_delay = best_bad_delay;
+
+        // find median of delays
+        delays[delays_index] = best_bad_delay;
+        if (delays_index < 100 - 1) {
+          delays_index ++;
+        } else {
+          delays_index = 0;
+        }
+        med_delay = median(delays);
 
         // find median of time_diffs
         time_diffs[time_diffs_index] = best_bad_diff;
