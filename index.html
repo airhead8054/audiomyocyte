@@ -1007,7 +1007,7 @@ async function getAPITimeDiff() {
     const time_diffs_sorted = time_diffs.sort((a, b) => a - b);
     time_diff = (time_diffs_sorted[4] + time_diffs_sorted[5]) / 2;
 
-    log('Syncing with API Diff: ' + diff + '; Mode diff: ' + time_diff + '; Median Diff: ' + median(time_diffs) + '; Ping: ' + (end - start) + ';');
+    log('Syncing with API Diff: ' + diff + '; Mode diff: ' + time_diff + '; Ping: ' + (end - start) + ';');
     sync.state = 'synced';
   } catch (err) {
     log('Error: ' + err);
