@@ -996,7 +996,7 @@ async function getAPITimeDiff() {
     const time = new Date(data.datetime).getTime();
     const time_local = performance.timeOrigin + start;
     const diff = time_local + lowest_delay - time;
-    if ((lowest_delay - delay) ** 2 <= 1) {
+    if ((lowest_delay - delay) ** 2 <= 0.5) {
       bad_ping = 0;
       best_bad_delay = delay + 100;
       best_bad_diff = diff;
