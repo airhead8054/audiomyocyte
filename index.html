@@ -1003,7 +1003,7 @@ async function getAPITimeDiff() {
 
       // find median of time_diffs
       time_diffs[time_diffs_index] = diff;
-      if (time_diffs_index < 100 - 1) {
+      if (time_diffs_index < 25 - 1) {
         time_diffs_index ++;
       } else {
         time_diffs_index = 0;
@@ -1027,7 +1027,7 @@ async function getAPITimeDiff() {
 
         // find median of time_diffs
         time_diffs[time_diffs_index] = best_bad_diff;
-        if (time_diffs_index < 100 - 1) {
+        if (time_diffs_index < 25 - 1) {
           time_diffs_index ++;
         } else {
           time_diffs_index = 0;
