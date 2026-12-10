@@ -1020,7 +1020,7 @@ async function getAPITimeDiff() {
     } else {
       bad_ping ++;
 
-      // if more than 25 consecutive bad pings, then sync clock to best ping in the 10 bad pings
+      // if more than 25 consecutive bad pings, then sync clock to best ping in the 25 bad pings
       if (delay < best_bad_delay) {
         best_bad_delay = delay;
         best_bad_diff = diff;
