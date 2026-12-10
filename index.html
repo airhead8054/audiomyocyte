@@ -1010,7 +1010,7 @@ async function getAPITimeDiff() {
       log('Syncing with API Diff: ' + diff + '; Ping: ' + (end - start) + ';');
       sync.state = 'synced';
     }
-    lowest_delay -= 0.05;
+    lowest_delay += 0.05;
   } catch (err) {
     log('Error: ' + err);
   } finally {
