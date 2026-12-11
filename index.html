@@ -991,6 +991,7 @@ let running_tick_perf = 0;
 
 async function getAPITimeDiff() {
   const max_fetch_time = 250; // ms, the time the program is allowed to use to try fetching the time before an error is raised.
+  const delay_factor = 0.4 // the proportion of ping that is the time it takes for the request to reach the server
 
   const timer = setTimeout(() => {
     log('Error: could not reach \'' + API_IP + '\' within ' + max_fetch_time + 'ms.');
@@ -1004,7 +1005,7 @@ async function getAPITimeDiff() {
       throw new Error('Error: Response is not ok.')
     }
     const data = await res.json();
-    const delay = (end - start) / 2;
+    const delay = (end - start) * delay_factor;
     const time = new Date(data.datetime).getTime();
     const time_local = performance.timeOrigin + start;
     const diff = time_local + delay - time;
