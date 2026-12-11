@@ -992,7 +992,7 @@ let running_tick_perf = 0;
 async function getAPITimeDiff() {
   const max_fetch_time = 250; // ms, the time the program is allowed to use to try fetching the time before an error is raised.
   const delay_factor = 0.5 // the proportion of ping that is the time it takes for the request to reach the server
-  const processing_time = 9 // ms, the time it takes the server to process the request
+  const processing_time = 10 // ms, the time it takes the server to process the request
 
   const timer = setTimeout(() => {
     log('Error: could not reach \'' + API_IP + '\' within ' + max_fetch_time + 'ms.');
@@ -1026,7 +1026,7 @@ async function getAPITimeDiff() {
     if (time_diff_override.status) time_diff = time_diff_override.value;
 
     const used_delay = (diff_data_sorted[4].delay + diff_data_sorted[5].delay) / 2;
-    log('Syncing with API Diff: ' + diff + '; Ping: ' + (end - start) + ';' + '; Calculated diff: ' + time_diff + 'Used delay: ' + used_delay);
+    log('Syncing with API Diff: ' + diff + '; Ping: ' + (end - start) + ';' + '; Calculated diff: ' + time_diff + ' Used delay: ' + used_delay);
     sync.state = 'synced';
   } catch (err) {
     log('Error: ' + err);
