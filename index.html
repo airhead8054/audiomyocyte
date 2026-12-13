@@ -1046,24 +1046,11 @@ async function getAPITimeDiff() {
       const raw_diff2 = (diff_data_middle[4].raw_diff + diff_data_middle[5].raw_diff) / 2;
       const ping1 = (diff_data_sorted[4].ping + diff_data_sorted[5].ping) / 2;
       const ping2 = (diff_data_middle[4].ping + diff_data_middle[5].ping) / 2;
-      
-      const diff1 = raw_diff1 + ping1 * delay_factor.dynamic;
-      const diff2 = raw_diff2 + ping2 * delay_factor.dynamic;
 
-      const diff_diffs = diff2 - diff1;
       const diff_pings = ping2 - ping1;
       const diff_raw_diffs = raw_diff2 - raw_diff1;
 
-      if (diff_diffs ** 2 > 0.02) {
-        if (diff_diffs > 0) {
-          delay_factor.dynamic -= 0.005;
-        } else {
-          delay_factor.dynamic += 0.005;
-        }
-      }
-
-      console.log('Fluctuating Delay Factor: ' + delay_factor.dynamic);
-      console.log('Calculated Delay Factor: ' + (diff_raw_diffs / diff_pings));
+      delay_factor.dynamic = ((-diff_raw_diffs) / diff_pings);
 
       delay_factor.values[delay_factor.index] = delay_factor.dynamic;
 
