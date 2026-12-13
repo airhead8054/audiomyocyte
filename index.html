@@ -1034,7 +1034,7 @@ async function getAPITimeDiff() {
       
       // update delay factor
       const med_diff = (diff_data_sorted[49].diff + diff_data_sorted[50].diff) / 2;
-      if ((time_diff - med_Diff) ** 2 < 0.01) {
+      if ((time_diff - med_diff) ** 2 < 0.01) {
         log('Current dynamic delay factor: ' + delay_factor.dynamic);
       } else if (time_diff > med_diff) {
         delay_factor.dynamic += 0.01;
