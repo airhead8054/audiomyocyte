@@ -1009,7 +1009,8 @@ async function getAPITimeDiff() {
     const delay = ping * delay_factor;
     const time = new Date(data.datetime).getTime();
     const time_local = performance.timeOrigin + start;
-    const diff = time_local + delay - time;
+    const raw_diff = time_local - time;
+    const diff = raw_diff + delay;
 
     let update_delay_factor = false;
 
@@ -1017,6 +1018,7 @@ async function getAPITimeDiff() {
     diff_data.data[diff_data.index].ping = ping;
     diff_data.data[diff_data.index].delay = delay;
     diff_data.data[diff_data.index].diff = diff;
+    diff_data.data[diff_data.index].raw_diff = raw_diff;
 
     if (diff_data.index < 100 - 1) {
       diff_data.index ++;
@@ -1032,14 +1034,13 @@ async function getAPITimeDiff() {
       time_diff = (diff_data_sorted[4].diff + diff_data_sorted[5].diff) / 2;
 
       if (update_delay_factor) {
-        console.log('About to update delay factor!');
-        const med_diff = (diff_data_sorted[49].diff + diff_data_sorted[50].diff) / 2;
+        const raw_diff1 = (diff_data_sorted[4].raw_diff + diff_data_sorted[5].raw_diff) / 2;
+        const raw_diff2 = (diff_data_sorted[49].raw_diff + diff_data_sorted[50].raw_diff) / 2;
         const ping1 = (diff_data_sorted[4].ping + diff_data_sorted[5].ping) / 2;
         const ping2 = (diff_data_sorted[49].ping + diff_data_sorted[50].ping) / 2;
-        const diff_diff = med_diff - time_diff;
-        const diff_ping = ping2 - ping1;
-        if (diff_ping != 0) delay_factor = diff_diff / diff_ping;
-        console.log('Updated Delay Factor!');
+
+        const diff_pings = ping2 - ping1;
+        if (diff_pings != 0) delay_factor = (raw_diff2 - raw_diff1) / diff_pings;
       }
 
       sync.state = 'synced';
