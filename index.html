@@ -1011,16 +1011,18 @@ async function getAPITimeDiff() {
     const time_local = performance.timeOrigin + start;
     const diff = time_local + delay - time;
 
+    let update_delay_factor = false;
+
     diff_data.data[diff_data.index] = {};
     diff_data.data[diff_data.index].ping = ping;
     diff_data.data[diff_data.index].delay = delay;
     diff_data.data[diff_data.index].diff = diff;
 
-
     if (diff_data.index < 100 - 1) {
       diff_data.index ++;
     } else {
       diff_data.index = 0;
+      update_delay_factor = true;
     }
     
     const diff_data_sorted = diff_data.data.sort((a, b) => a.ping - b.ping);
@@ -1029,13 +1031,12 @@ async function getAPITimeDiff() {
       
       time_diff = (diff_data_sorted[4].diff + diff_data_sorted[5].diff) / 2;
 
-      if (diff_data.index === 0) {
+      if (update_delay_factor) {
         const med_diff = (diff_data_sorted[49] + diff_data_sorted[50]) / 2;
         const ping1 = (diff_data_sorted[4].ping + diff_data_sorted[5].ping) / 2;
         const ping2 = (diff_data_sorted[49].ping + diff_data_sorted[50].ping) / 2;
         const diff_diff = med_diff - time_diff;
         if (diff_diff) delay_factor -= (ping2 - ping1) / (diff_diff);
-        log('Updated delay factor!');
       }
 
       sync.state = 'synced';
