@@ -1008,14 +1008,18 @@ async function getAPITimeDiff() {
       throw new Error('Error: Response is not ok.')
     }
     const data = await res.json();
-    const delay = (end - start - processing_time) * delay_factor.static;
+    const ping = end - start;
+    const delay = ping * delay_factor.static;
     const time = new Date(data.datetime).getTime();
     const time_local = performance.timeOrigin + start;
     const diff = time_local + delay - time;
 
     diff_data.data[diff_data.index] = {};
+    diff_data.data[diff_data.index].ping = ping;
     diff_data.data[diff_data.index].delay = delay;
     diff_data.data[diff_data.index].diff = diff;
+
+
     if (diff_data.index < 100 - 1) {
       diff_data.index ++;
     } else {
@@ -1023,7 +1027,7 @@ async function getAPITimeDiff() {
     }
     
     if (diff_data.data.length >= 100) {
-      const diff_data_sorted = diff_data.data.sort((a, b) => a.delay - b.delay);
+      const diff_data_sorted = diff_data.data.sort((a, b) => a.ping - b.ping);
       time_diff = (diff_data_sorted[4].diff + diff_data_sorted[5].diff) / 2;
       
       // update delay factor
@@ -1046,7 +1050,12 @@ async function getAPITimeDiff() {
     if (time_diff_override.status) time_diff = time_diff_override.value;
 
     const used_delay = (diff_data_sorted[4].delay + diff_data_sorted[5].delay) / 2;
-    log('Syncing with API Diff: ' + diff + '; Ping: ' + (end - start) + ';' + '; Calculated diff: ' + time_diff + ' Used delay: ' + used_delay);
+    log('Syncing with API!');
+    log('Diff: ' + diff);
+    log('Ping: ' + ping);
+    log('Calculated Diff: ' + time_diff);
+    log('Used Delay: ' + used_delay);
+    log('Delay Factor: ' + delay_factor.static);
   } catch (err) {
     log('Error: ' + err);
   } finally {
