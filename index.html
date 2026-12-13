@@ -331,7 +331,7 @@ function computeFrames() {
   frames.period = msToFrames(settings.periodMs);
   frames.half = Math.round(frames.period / 2);
   frames.quarter = Math.round(frames.period / 4);
-  frames.before = msToFrames(3);   // listen a little before the tick, for small timing errors
+  frames.before = msToFrames(5);   // listen a little before the tick, for small timing errors
   frames.noise = msToFrames(NOISE_MS);
   frames.radius = msToFrames(settings.radiusM / SPEED_OF_SOUND_M_PER_MS);
   frames.maxDistance = msToFrames(settings.maxRoomM / SPEED_OF_SOUND_M_PER_MS);
