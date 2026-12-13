@@ -1009,7 +1009,7 @@ async function getAPITimeDiff() {
     }
     const data = await res.json();
     const ping = end - start;
-    const delay = ping * delay_factor.static;
+    const delay = ping * delay_factor.dynamic;
     const time = new Date(data.datetime).getTime();
     const time_local = performance.timeOrigin + start;
     const diff = time_local + delay - time;
@@ -1042,7 +1042,7 @@ async function getAPITimeDiff() {
         delay_factor.dynamic -= 0.01;
       }
 
-      if (diff_data.index = 0) {
+      if (diff_data.index == 0) {
         delay_factor.static = delay_factor.dynamic;
       }
 
