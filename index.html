@@ -1052,6 +1052,7 @@ async function getAPITimeDiff() {
 
       const diff_diffs = diff2 - diff1;
       const diff_pings = ping2 - ping1;
+      const diff_raw_diffs = raw_diff2 - raw_diff1;
 
       if (diff_diffs ** 2 > 0.02) {
         if (diff_diffs > 0) {
@@ -1062,7 +1063,7 @@ async function getAPITimeDiff() {
       }
 
       console.log('Fluctuating Delay Factor: ' + delay_factor.dynamic);
-      console.log('Calculated Delay Factor: ' (diff_diffs / diff_pings));
+      console.log('Calculated Delay Factor: ' (diff_raw_diffs / diff_pings));
 
       delay_factor.values[delay_factor.index] = delay_factor.dynamic;
 
