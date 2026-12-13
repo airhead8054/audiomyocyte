@@ -983,6 +983,7 @@ const diff_data = {
   data : []
 }
 
+
 let bad_ping = 0;
 let best_bad_delay = 200;
 let best_bad_diff = 0;
@@ -1040,7 +1041,7 @@ async function getAPITimeDiff() {
         const ping2 = (diff_data_sorted[49].ping + diff_data_sorted[50].ping) / 2;
 
         const diff_pings = ping2 - ping1;
-        if (diff_pings != 0) delay_factor = (raw_diff2 - raw_diff1) / diff_pings;
+        if (diff_pings != 0) delay_factor = (raw_diff1 - raw_diff2) / diff_pings;
       }
 
       sync.state = 'synced';
