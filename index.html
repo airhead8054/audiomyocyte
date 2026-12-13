@@ -976,7 +976,10 @@ const time_diff_override = {
 
 let lowest_delay = 200;
 
-let delay_factor = 0.5 // the proportion of ping that is the time it takes for the request to reach the server
+const delay_factor = {
+  static: 0.5, // the proportion of ping that is the time it takes for the request to reach the server
+  dynamic: 0.5 // the proportion of ping that is the time it takes for the request to reach the server
+}
 
 const diff_data = {
   index: 0,
@@ -1007,7 +1010,7 @@ async function getAPITimeDiff() {
     }
     const data = await res.json();
     const ping = end - start;
-    const delay = ping * delay_factor;
+    const delay = ping * delay_factor.static;
     const time = new Date(data.datetime).getTime();
     const time_local = performance.timeOrigin + start;
     const raw_diff = time_local - time;
@@ -1034,14 +1037,26 @@ async function getAPITimeDiff() {
       
       time_diff = (diff_data_sorted[4].diff + diff_data_sorted[5].diff) / 2;
 
-      if (update_delay_factor) {
-        const raw_diff1 = (diff_data_sorted[4].raw_diff + diff_data_sorted[5].raw_diff) / 2;
-        const raw_diff2 = (diff_data_sorted[49].raw_diff + diff_data_sorted[50].raw_diff) / 2;
-        const ping1 = (diff_data_sorted[4].ping + diff_data_sorted[5].ping) / 2;
-        const ping2 = (diff_data_sorted[49].ping + diff_data_sorted[50].ping) / 2;
+      const raw_diff1 = (diff_data_sorted[4].raw_diff + diff_data_sorted[5].raw_diff) / 2;
+      const raw_diff2 = (diff_data_sorted[49].raw_diff + diff_data_sorted[50].raw_diff) / 2;
+      const ping1 = (diff_data_sorted[4].ping + diff_data_sorted[5].ping) / 2;
+      const ping2 = (diff_data_sorted[49].ping + diff_data_sorted[50].ping) / 2;
+      
+      const diff1 = raw_diff1 + ping1 * delay_factor.dynamic;
+      const diff2 = raw_diff2 + ping2 * delay_factor.dynamic;
 
-        const diff_pings = ping2 - ping1;
-        if (diff_pings != 0) delay_factor = (raw_diff1 - raw_diff2) / diff_pings;
+      const diff_diff = diff2 - diff1;
+
+      if (diff_diff ** 2 > 0.02) {
+        if (diff_diff > 0) {
+          delay_factor.dynamic -= 0.005;
+        } else {
+          delay_factor.dynamic += 0.005;
+        }
+      }
+
+      if (update_delay_factor) {
+        delay_factor.static = delay_factor.dynamic;
       }
 
       sync.state = 'synced';
