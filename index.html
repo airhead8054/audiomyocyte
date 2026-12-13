@@ -1037,7 +1037,8 @@ async function getAPITimeDiff() {
         const ping1 = (diff_data_sorted[4].ping + diff_data_sorted[5].ping) / 2;
         const ping2 = (diff_data_sorted[49].ping + diff_data_sorted[50].ping) / 2;
         const diff_diff = med_diff - time_diff;
-        if (diff_diff != 0) delay_factor -= (ping2 - ping1) / diff_diff;
+        const diff_ping = ping2 - ping1;
+        if (diff_ping != 0) delay_factor = diff_diff / diff_ping;
         console.log('Updated Delay Factor!');
       }
 
