@@ -977,8 +977,10 @@ const time_diff_override = {
 let lowest_delay = 200;
 
 const delay_factor = {
+  index: 0,
   static: 0.5, // the proportion of ping that is the time it takes for the request to reach the server
-  dynamic: 0.5 // the proportion of ping that is the time it takes for the request to reach the server
+  dynamic: 0.5, // the proportion of ping that is the time it takes for the request to reach the server
+  values: []
 }
 
 const diff_data = {
@@ -1028,19 +1030,22 @@ async function getAPITimeDiff() {
       diff_data.index ++;
     } else {
       diff_data.index = 0;
-      update_delay_factor = true;
     }
     
     const diff_data_sorted = diff_data.data.sort((a, b) => a.ping - b.ping);
     
+    
     if (diff_data.data.length >= 100) {
       
-      time_diff = (diff_data_sorted[4].diff + diff_data_sorted[5].diff) / 2;
+      const diff_data_lowest = diff_data_sorted.slice(0,10).sort((a, b) => a.diff - b.diff);
+      const diff_data_middle = diff_data_sorted.slice(45,55).sort((a, b) => a.diff - b.diff);
+
+      time_diff = (diff_data_lowest[4].diff + diff_data_lowest[5].diff) / 2;
 
       const raw_diff1 = (diff_data_sorted[4].raw_diff + diff_data_sorted[5].raw_diff) / 2;
-      const raw_diff2 = (diff_data_sorted[49].raw_diff + diff_data_sorted[50].raw_diff) / 2;
+      const raw_diff2 = (diff_data_middle[4].raw_diff + diff_data_middle[5].raw_diff) / 2;
       const ping1 = (diff_data_sorted[4].ping + diff_data_sorted[5].ping) / 2;
-      const ping2 = (diff_data_sorted[49].ping + diff_data_sorted[50].ping) / 2;
+      const ping2 = (diff_data_middle[4].ping + diff_data_middle[5].ping) / 2;
       
       const diff1 = raw_diff1 + ping1 * delay_factor.dynamic;
       const diff2 = raw_diff2 + ping2 * delay_factor.dynamic;
@@ -1055,10 +1060,16 @@ async function getAPITimeDiff() {
         }
       }
 
-      if (update_delay_factor) {
-        delay_factor.static = delay_factor.dynamic;
+      delay_factor.values[delay_factor.index] = delay_factor.dynamic;
+
+      if (delay_factor.index < 100 - 1) {
+        delay_factor.index ++;
+      } else {
+        delay_factor.index = 0;
       }
 
+      delay_factor.static = median(delay_factor.values);
+      
       sync.state = 'synced';
     }
 
