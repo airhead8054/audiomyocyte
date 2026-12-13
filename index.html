@@ -976,10 +976,7 @@ const time_diff_override = {
 
 let lowest_delay = 200;
 
-const delay_factor = {
-  static: 0.5, // the proportion of ping that is the time it takes for the request to reach the server
-  dynamic: 0.5 // the proportion of ping that is the time it takes for the request to reach the server
-}
+let delay_factor = 0.5 // the proportion of ping that is the time it takes for the request to reach the server
 
 const diff_data = {
   index: 0,
@@ -1009,7 +1006,7 @@ async function getAPITimeDiff() {
     }
     const data = await res.json();
     const ping = end - start;
-    const delay = ping * delay_factor.dynamic;
+    const delay = ping * delay_factor;
     const time = new Date(data.datetime).getTime();
     const time_local = performance.timeOrigin + start;
     const diff = time_local + delay - time;
@@ -1031,19 +1028,12 @@ async function getAPITimeDiff() {
     if (diff_data.data.length >= 100) {
       
       time_diff = (diff_data_sorted[4].diff + diff_data_sorted[5].diff) / 2;
-      
-      // update delay factor
-      const med_diff = (diff_data_sorted[49].diff + diff_data_sorted[50].diff) / 2;
-      if ((time_diff - med_diff) ** 2 < 0.01) {
-        log('Current dynamic delay factor: ' + delay_factor.dynamic);
-      } else if (time_diff > med_diff) {
-        delay_factor.dynamic += 0.01;
-      } else {
-        delay_factor.dynamic -= 0.01;
-      }
 
       if (diff_data.index == 0) {
-        delay_factor.static = delay_factor.dynamic;
+        const med_diff = (diff_data_sorted[49] + diff_data_sorted[50]) / 2;
+        const ping1 = (diff_data_sorted[4].ping + diff_data_sorted[5].ping) / 2;
+        const ping2 = (diff_data_sorted[49].ping + diff_data_sorted[50].ping) / 2;
+        delay_factor = (ping2 - ping1) / (med_diff - time_diff);
       }
 
       sync.state = 'synced';
@@ -1057,7 +1047,7 @@ async function getAPITimeDiff() {
     log('Ping: ' + ping);
     log('Calculated Diff: ' + time_diff);
     log('Used Delay: ' + used_delay);
-    log('Delay Factor: ' + delay_factor.static);
+    log('Delay Factor: ' + delay_factor);
   } catch (err) {
     log('Error: ' + err);
   } finally {
