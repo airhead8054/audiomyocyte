@@ -1026,8 +1026,10 @@ async function getAPITimeDiff() {
       diff_data.index = 0;
     }
     
+    const diff_data_sorted = diff_data.data.sort((a, b) => a.ping - b.ping);
+    
     if (diff_data.data.length >= 100) {
-      const diff_data_sorted = diff_data.data.sort((a, b) => a.ping - b.ping);
+      
       time_diff = (diff_data_sorted[4].diff + diff_data_sorted[5].diff) / 2;
       
       // update delay factor
