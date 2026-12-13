@@ -56,7 +56,7 @@
     <div class="row">Instructor chirp (ms) <input id="instructorChirpMs" type="number" value="20"></div>
     <div class="row">Chirp volume (0–1) <input id="gain" type="number" value="0.8" step="0.1"></div>
     <div class="row">Neighbour radius (m) <input id="radiusM" type="number" value="1" step="0.25"></div>
-    <div class="row">Detection threshold (0–1) <input id="threshold" type="number" value="0.4" step="0.05"></div>
+    <div class="row">Detection threshold (0–1) <input id="threshold" type="number" value="0.5" step="0.05"></div>
     <div class="hint">The threshold is for finding the instructor, sync and own chirps.
       Neighbour counting uses its own settings (MIN_SNR and others in part 4).</div>
     <div class="row">Farthest seat from instructor (m) <input id="maxRoomM" type="number" value="20"></div>
@@ -331,7 +331,7 @@ function computeFrames() {
   frames.period = msToFrames(settings.periodMs);
   frames.half = Math.round(frames.period / 2);
   frames.quarter = Math.round(frames.period / 4);
-  frames.before = msToFrames(3);   // listen a little before the tick, for small timing errors
+  frames.before = msToFrames(4);   // listen a little before the tick, for small timing errors
   frames.noise = msToFrames(NOISE_MS);
   frames.radius = msToFrames(settings.radiusM / SPEED_OF_SOUND_M_PER_MS);
   frames.maxDistance = msToFrames(settings.maxRoomM / SPEED_OF_SOUND_M_PER_MS);
