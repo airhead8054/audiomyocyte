@@ -1060,7 +1060,7 @@ async function getAPITimeDiff() {
       const diff_pings = ping2 - ping1;
       const diff_raw_diffs = raw_diff2 - raw_diff1;
 
-      if (diff_diffs ** 2 > 0.0002) {
+      if (true) {
         if (diff_diffs > 0) {
           delay_factor.dynamic += 0.05;
         } else {
