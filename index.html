@@ -1038,7 +1038,7 @@ async function getAPITimeDiff() {
     if (diff_data.data.length >= 100) {
       
       const diff_data_lowest = diff_data_sorted.slice(0,10);
-      const diff_data_middle = diff_data_sorted.slice(10,20);
+      const diff_data_middle = diff_data_sorted.slice(20,30);
 
       const diff_data_lowest_diffs = diff_data_lowest.sort((a, b) => a.diff - b.diff);
       const diff_data_middle_diffs = diff_data_middle.sort((a, b) => a.diff - b.diff);
