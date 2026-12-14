@@ -279,7 +279,7 @@ const SYNC_CHIRPS = 5;          // sync chirps a synced phone plays after a shak
 const SHAKE_ACCELERATION = 15;  // m/s² (without gravity) that counts as a shake
 const MAX_MISSES = 3;           // missed instructor chirps in a row before we give up
 
-const API_IP = 'https://billf.dev';
+const API_URL = 'https://billf.dev/timeAPI';
 const IANA_TIME = encodeURIComponent('America/Toronto'); // IANA time zone
 
 const NUM_SYNCS = 50;
@@ -1000,12 +1000,12 @@ async function getAPITimeDiff() {
   const max_fetch_time = 250; // ms, the time the program is allowed to use to try fetching the time before an error is raised.
 
   const timer = setTimeout(() => {
-    log('Error: could not reach \'' + API_IP + '\' within ' + max_fetch_time + 'ms.');
+    log('Error: could not reach \'' + API_URL + '\' within ' + max_fetch_time + 'ms.');
   }, max_fetch_time);
 
   try {
     const start = performance.now();
-    const res = await fetch(API_IP);
+    const res = await fetch(API_URL);
     const end = performance.now();
     if (!res.ok) {
       throw new Error('Error: Response is not ok.')
